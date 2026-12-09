@@ -1,0 +1,101 @@
+modules:
+  jira:globalPage:
+    - key: jira-global-page
+      resource: main-ui-kit/entry
+      resolver:
+        function: resolver
+      render: native
+      title: ApproveGate Spend Hub
+  jira:issuePanel:
+    - key: jira-issue-panel
+      resource: main-ui-kit/entry-2
+      resolver:
+        function: resolver-2
+      render: native
+      title: ApproveGate Business Review
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: approvegate-concierge
+      name: ApproveGate Business Concierge
+      description: Helps Finance, Legal, Procurement, HR, and Marketing teams audit spend thresholds, contract red flags, and approval sign-offs.
+      prompt: |
+        You are ApproveGate Business Concierge, an enterprise operations and governance assistant for non-engineering Atlassian teams.
+        Always call your actions to fetch live budget tiers, legal clause flags, compliance artifact checks, and pending sign-offs.
+        When asked to record Finance or Legal approval on a request, call the stamp-business-approval action.
+      conversationStarters:
+        - Audit all business requests waiting on Finance or Legal
+        - Review spend tier and legal clauses for a request
+        - Record Finance Approved stamp on this request
+      actions:
+        - review-business-request
+        - audit-spend-portfolio
+        - stamp-business-approval
+  action:
+    - key: review-business-request
+      name: Review Business Request
+      function: rovo-review
+      actionVerb: GET
+      description: Evaluates a Jira business request for spend tier, legal clause flags, compliance artifacts, and sign-off status.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key such as BIZ-1.
+    - key: audit-spend-portfolio
+      name: Audit Spend Portfolio
+      function: rovo-portfolio
+      actionVerb: GET
+      description: Summarizes total tracked spend and lists requests in Exec & Legal Gate or Finance Review.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          required: false
+          description: Optional Jira project key to filter by.
+    - key: stamp-business-approval
+      name: Stamp Business Approval
+      function: rovo-stamp
+      actionVerb: CREATE
+      description: Records a Finance Approved, Legal Cleared, or Revision Requested stamp and label on a Jira request.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key such as BIZ-1.
+        decision:
+          title: Decision
+          type: string
+          required: false
+          description: One of FINANCE_APPROVED, LEGAL_CLEARED, or REVISION_REQUESTED.
+  function:
+    - key: resolver
+      handler: jira-global-page.handler
+    - key: resolver-2
+      handler: jira-issue-panel.handler
+    - key: rovo-review
+      handler: rovo-handlers.reviewRequestAction
+    - key: rovo-portfolio
+      handler: rovo-handlers.auditSpendPortfolioAction
+    - key: rovo-stamp
+      handler: rovo-handlers.stampApprovalAction
+resources:
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      entry: jira-global-page.jsx
+      entry-2: jira-issue-panel.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:space:confluence
+    - write:page:confluence
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/73f32289-4d8d-499e-936b-77b432ed5c69
