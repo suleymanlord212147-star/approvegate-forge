@@ -1,16 +1,24 @@
-# ApproveGate — Business Spend, Contract Risk & Approval Copilot for Jira & Confluence
+# ApproveGate — Automated Finance, Legal & Executive Governance Hub for Jira & Confluence
 
-**Codegeist 2026 Submission (`Apps for Business Teams` + `Best Agents`)**
+**Codegeist 2026 Submission (`Apps for Business Teams` + `Best App with Atlassian MCP` / `Best Agents`)**
 
-ApproveGate empowers **Finance, Legal, Procurement, HR, and Marketing** teams inside Jira & Confluence with automated spend-tier routing, legal red-flag clause detection, one-click approval stamps, Confluence Executive Brief publishing, and the **`ApproveGate Business Concierge`** Rovo Agent.
+ApproveGate streamlines procurement, legal contract review, vendor onboarding, and executive budget sign-offs directly inside Jira & Confluence with automated multi-tier governance scoring, one-click `Finance Approved` / `Legal Cleared` gates, live **Confluence Executive Brief** generation, and the **`ApproveGate Ops Officer`** Rovo Agent + Atlassian MCP server.
 
-## Core Capabilities
-1. **Business Review Issue Panel (`jira:issuePanel`):**
-   - Automatically extracts spend (`$ USD`), department (`Finance`, `Legal`, `HR`, `Marketing`, `Procurement`), compliance artifacts (`NDA`, `MSA`, `DPA`, `SOC2`, `Quote`), and legal red-flag clauses (`auto-renewal`, `indemnity`, `exclusivity`, `penalty`).
-   - Routes each ticket into `FAST TRACK`, `FINANCE REVIEW`, or `EXEC & LEGAL GATE`.
-   - One-click **Finance Approved**, **Legal Cleared**, and **Request Revision** stamps with Jira label synchronization.
-2. **ApproveGate Spend & Approval Hub (`jira:globalPage`):**
-   - Portfolio spend tracker (`Tracked Spend $`, `Fast Track`, `Finance Review`, `Exec & Legal Gate`).
-   - One-click **Publish Executive Brief** to Confluence Cloud (`/wiki/api/v2/pages`).
-3. **`ApproveGate Business Concierge` (`rovo:agent` + 3 `action`s):**
-   - Conversational Rovo Agent for querying spend escalations, reviewing contracts, and recording approval stamps.
+## Architecture
+- **Runs on Atlassian (`nodejs24.x`):** All spend, vendor, and legal approval data stays securely inside Atlassian Cloud.
+- **Jira Issue Panel (`ApproveGate Business Review`):** Evaluates spend tier, legal/DPA risk flags, budget owner & approvals (`0–100` Governance Score), and enforces `FAST_TRACK` / `FINANCE_GATE` / `EXEC_LEGAL_GATE`.
+- **Jira Global Page (`ApproveGate Spend Hub`):** Aggregates tracked spend (`USD`), pending executive/legal bottlenecks, and publishes live **Executive Briefs** to Confluence (`/wiki/api/v2/pages`).
+- **Rovo Agent + Atlassian MCP (`rovo:agent`, `rovo:mcp`):** Conversational & MCP-enabled governance reviews.
+
+## Build & Deploy (Atlassian Forge)
+```bash
+npm install
+forge login
+forge register
+forge deploy -e production
+forge install -e production -s <your-site>.atlassian.net -p jira
+forge install -e production -s <your-site>.atlassian.net -p confluence
+```
+
+## License
+Released under the [MIT License](LICENSE).
